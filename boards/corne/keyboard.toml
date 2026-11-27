@@ -1,0 +1,198 @@
+[keyboard]
+name = "corne"
+product_name = "corne"
+# foostan's Corne v4 (standard) USB ids.
+vendor_id = 0x4653
+product_id = 0x0004
+manufacturer = "foostan"
+chip = "rp2040"
+
+[keymap]
+layers = 5
+
+# Layer 0: Dvorak
+[[keymap.layer]]
+keys = """
+Tab        Semicolon  Comma      Dot        P          Y          @raise        LGui       F          G          C          R          L          Slash
+@esc_ctl   A          O          E          U          I          @lower        LCtrl      D          H          T          N          S          Enter
+_          Quote      Q          J          K          X                                   B          M          W          V          Z          Minus
+                                 @shift     LAlt       Space                               @sym       @shift     Backspace
+"""
+
+# Layer 1: Shift
+# Real Shift is held, so transparent keys come out shifted.
+[[keymap.layer]]
+keys = """
+_          _          _          _          _          _          _             _          _          _          _          _          _          _
+_          _          _          _          _          _          _             @pscr      _          _          _          _          _          _
+_          _          _          _          _          _                                   _          _          _          _          _          _
+                                 _          _          _                                   _          _          Delete
+"""
+
+# Layer 2: Symbols
+# The Liris60 number row on the home row, with its shifted digits above.
+[[keymap.layer]]
+keys = """
+@tild      @perc      Kc7        Kc5        Kc3        Kc1        _             _          Kc9        Kc0        Kc2        Kc4        Kc6        Kc8
+@dlr       @ampr      @lbrc      @lcbr      @rcbr      @lprn      _             _          Equal      @astr      @rprn      @plus      @rbrc      Backspace
+_          _          _          _          _          _                                   @at        Backslash  @circ      Grave      @exlm      @hash
+                                 _          _          _                                   _          _          _
+"""
+
+# Layer 3: Lower
+[[keymap.layer]]
+keys = """
+F1         F2         F3         F4         F5         F6         _             _          _          @ctl_left  Up         @ctl_right _          _
+F7         F8         F9         F10        F11        F12        _             _          _          Left       Down       Right      _          _
+LShift     _          _          _          _          _                                   @volu      @mute      @play      _          _          _
+                                 LShift     _          _                                   @vold      @prev      @next
+"""
+
+# Layer 4: Raise
+[[keymap.layer]]
+keys = """
+_          _          _          _          _          _          @raise_tg     PageUp     _          MouseBtn1  MouseUp    MouseBtn2  _          _
+_          _          _          MouseAccel1 MouseAccel2 _        _             @pscr     _          MouseLeft  MouseDown  MouseRight _          _
+_          _          _          _          _          _                                   _          _          _          _          _          Insert
+                                 _          _          _                                   PageDown   _          _
+"""
+
+[aliases]
+lbrc = "LeftBracket"
+rbrc = "RightBracket"
+tild = "SHIFTED(Grave)"
+perc = "SHIFTED(Kc5)"
+dlr = "SHIFTED(Kc4)"
+ampr = "SHIFTED(Kc7)"
+lcbr = "SHIFTED(LeftBracket)"
+rcbr = "SHIFTED(RightBracket)"
+lprn = "SHIFTED(Kc9)"
+rprn = "SHIFTED(Kc0)"
+astr = "SHIFTED(Kc8)"
+plus = "SHIFTED(Equal)"
+circ = "SHIFTED(Kc6)"
+exlm = "SHIFTED(Kc1)"
+at = "SHIFTED(Kc2)"
+hash = "SHIFTED(Kc3)"
+esc_ctl = "MT(Escape, LCtrl)"
+shift = "TD(1)"
+sym = "MO(2)"
+lower = "MO(3)"
+raise = "TD(0)"
+raise_tg = "TG(4)"
+ctl_left = "WM(Left, LCtrl)"
+ctl_right = "WM(Right, LCtrl)"
+pscr = "PrintScreen"
+volu = "AudioVolUp"
+vold = "AudioVolDown"
+mute = "AudioMute"
+play = "MediaPlayPause"
+prev = "MediaPrevTrack"
+next = "MediaNextTrack"
+
+# 150ms tapping term, mod-taps become the modifier as soon as another key is pressed.
+[behavior.morse]
+hold_on_other_press = true
+hold_timeout = "150ms"
+
+# Raise: hold for momentary, double tap to toggle. A single tap does nothing, so it can't lock the layer by accident.
+[[behavior.morse.morses]]
+hold = "MO(4)"
+hold_after_tap = "MO(4)"
+double_tap = "TG(4)"
+
+# Shift: tap to shift the next key, hold for the Shift layer, double tap for Caps Word.
+[[behavior.morse.morses]]
+tap = "OSM(LShift)"
+hold = "LM(1, LShift)"
+hold_after_tap = "LM(1, LShift)"
+double_tap = "CapsWordToggle"
+
+[behavior.combo]
+timeout = "30ms"
+combos = [
+  { actions = ["J", "K"], output = "Escape", layer = 0 },
+  { actions = ["Dot", "P"], output = "Tab", layer = 0 },
+  { actions = ["M", "W"], output = "Enter", layer = 0 },
+  { actions = ["G", "C"], output = "Backspace", layer = 0 },
+]
+
+# Shift-layer Delete drops Shift unless Ctrl/Alt/Gui is also held, so Shift+Backspace deletes
+# but Ctrl+Shift+Delete reaches the app. Forks always strip match_any mods, so the negative branch re-adds Shift.
+[behavior.fork]
+forks = [
+  { trigger = "Delete", positive_output = "Delete", negative_output = "SHIFTED(Delete)", match_any = "LShift", match_none = "LCtrl | LAlt | LGui | RCtrl | RAlt | RGui" },
+]
+
+[rmk]
+# Faster mouse keys (default 20ms).
+mouse_key_interval = 10
+split_peripherals_num = 1
+fork_max_num = 1
+
+[storage]
+enabled = false
+
+# Positions from QMK's crkbd LAYOUT_split_3x6_3_ex2. Columns 6 and 7 are the extra inner keys.
+[layout]
+rows = 4
+cols = 14
+map = """
+(0,0,L,@outer) (0,1,L,@pinky) (0,2,L,@ring) (0,3,L) (0,4,L,@index) (0,5,L,@reach) (0,6,L,@inner) [1] (0,7,R,@inner) (0,8,R,@reach) (0,9,R,@index) (0,10,R) (0,11,R,@ring) (0,12,R,@pinky) (0,13,R,@outer)
+(1,0,L,@outer) (1,1,L,@pinky) (1,2,L,@ring) (1,3,L) (1,4,L,@index) (1,5,L,@reach) (1,6,L,@inner) [1] (1,7,R,@inner) (1,8,R,@reach) (1,9,R,@index) (1,10,R) (1,11,R,@ring) (1,12,R,@pinky) (1,13,R,@outer)
+(2,0,L,@outer) (2,1,L,@pinky) (2,2,L,@ring) (2,3,L) (2,4,L,@index) (2,5,L,@reach) [3]                     (2,8,R,@reach) (2,9,R,@index) (2,10,R) (2,11,R,@ring) (2,12,R,@pinky) (2,13,R,@outer)
+[4] (3,3,L,@thumb) (3,4,L,@thumb) (3,5,L,@thumb_tall) [1] (3,8,R,@thumb_tall) (3,9,R,@thumb) (3,10,R,@thumb)
+"""
+
+# Column stagger in key units; y nudges a key down from its row.
+[layout.shapes]
+outer = { y = 0.3 }
+pinky = { y = 0.3 }
+ring = { y = 0.1 }
+index = { y = 0.1 }
+reach = { y = 0.2 }
+inner = { y = 0.7 }
+thumb = { y = 0.7 }
+thumb_tall = { y = 0.2, h = 1.5 }
+
+# Pins from QMK's crkbd rev4_1. Every key has its own pin (no diodes), and the halves are wired differently.
+# Right half is central (USB). The halves share one wire on GP12 (half-duplex PIO serial).
+[split]
+connection = "serial"
+
+[split.central]
+rows = 4
+cols = 7
+row_offset = 0
+col_offset = 7
+serial = [{ instance = "PIO0", tx_pin = "PIN_12", rx_pin = "PIN_12" }]
+
+# Columns run inner to outer, reversed from QMK's right-half order.
+[split.central.matrix]
+matrix_type = "direct_pin"
+# Bootloader: hold top-right key while plugging in.
+bootmagic = [0, 6]
+direct_pins = [
+    ["PIN_25", "PIN_27", "PIN_1",  "PIN_2",  "PIN_3", "PIN_9",  "PIN_8"],
+    ["PIN_23", "PIN_26", "PIN_28", "PIN_0",  "PIN_4", "PIN_14", "PIN_11"],
+    ["_",      "PIN_22", "PIN_20", "PIN_29", "PIN_5", "PIN_18", "PIN_15"],
+    ["_",      "PIN_19", "PIN_17", "PIN_16", "_",     "_",      "_"],
+]
+
+[[split.peripheral]]
+rows = 4
+cols = 7
+row_offset = 0
+col_offset = 0
+serial = [{ instance = "PIO0", tx_pin = "PIN_12", rx_pin = "PIN_12" }]
+
+[split.peripheral.matrix]
+matrix_type = "direct_pin"
+# Bootloader: hold top-left key while plugging in.
+bootmagic = [0, 0]
+direct_pins = [
+    ["PIN_22", "PIN_20", "PIN_23", "PIN_26", "PIN_29", "PIN_0", "PIN_4"],
+    ["PIN_19", "PIN_18", "PIN_24", "PIN_27", "PIN_1",  "PIN_2", "PIN_8"],
+    ["PIN_17", "PIN_16", "PIN_25", "PIN_28", "PIN_3",  "PIN_9", "_"],
+    ["_",      "_",      "_",      "PIN_14", "PIN_15", "PIN_11", "_"],
+]
