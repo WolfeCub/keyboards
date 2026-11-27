@@ -3,7 +3,7 @@ name: Site
 on:
   push:
     branches: [master]
-    paths: [keyboard.toml, tools/layout/**, .github/workflows/site.yaml]
+    paths: [boards/*/keyboard.toml, tools/layout/**, Cargo.lock, .github/workflows/site.yaml]
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions-rust-lang/setup-rust-toolchain@v2
-        with:
-          cache-workspaces: tools/layout
       - run: cargo layout
       - uses: actions/upload-pages-artifact@v5
         with:

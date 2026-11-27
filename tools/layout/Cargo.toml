@@ -2,7 +2,7 @@
 name = "layout"
 version = "0.1.0"
 edition = "2024"
-description = "Render the liris60 keymap as a static HTML page"
+description = "Render each board's keymap as a static HTML page"
 
 [dependencies]
 maud = "0.27"

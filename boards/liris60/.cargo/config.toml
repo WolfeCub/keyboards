@@ -1,0 +1,6 @@
+[build]
+# rmk is compiled against this board's keyboard.toml, so boards don't share a target dir.
+target-dir = "target"
+
+[env]
+KEYBOARD_TOML_PATH = { value = "keyboard.toml", relative = true }

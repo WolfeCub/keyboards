@@ -1,4 +1,5 @@
-//! Renders keyboard.toml to site/index.html, drawing each layer in the board's physical shape.
+//! Renders each boards/<board>/keyboard.toml to site/<board>/index.html, drawing each layer in the
+//! board's physical shape, plus site/index.html linking them.
 
 use std::{error::Error, fs, mem};
 
@@ -16,29 +17,59 @@ const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 const MARGIN: f32 = 0.1;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let path = format!("{ROOT}/keyboard.toml");
-    let config = KeyboardTomlConfig::new_from_toml_path(&path);
-    let mut layout = LayoutInfo::from_compressed_blob(&config.layout()?.blob)?;
-    let behavior = config.behavior()?;
+    let mut boards = Vec::new();
+    for entry in fs::read_dir(format!("{ROOT}/boards"))? {
+        let dir = entry?.file_name().into_string().map_err(|_| "non-UTF-8 board directory")?;
+        let path = format!("{ROOT}/boards/{dir}/keyboard.toml");
+        if fs::exists(&path)? {
+            boards.push(Board::load(dir, &path)?);
+        }
+    }
+    boards.sort_by(|a, b| a.dir.cmp(&b.dir));
 
-    let board = Board {
-        name: config.identity()?.name,
-        keys: layout.variants.remove(0).keys,
-        layers: read_layers(&fs::read_to_string(&path)?, config.keymap()?.keymap),
-        morses: behavior.morse.map(|m| m.morses).unwrap_or_default(),
-        macros: behavior.macros.map(|m| m.macros).unwrap_or_default(),
-        forks: behavior.forks.map(|f| f.forks).unwrap_or_default(),
-        combos: behavior.combos.map(|c| c.combos).unwrap_or_default(),
-    };
-
-    let html = board.page().into_string();
-    fs::create_dir_all(format!("{ROOT}/site"))?;
-    fs::write(format!("{ROOT}/site/index.html"), html)?;
+    for board in &boards {
+        let dir = &board.dir;
+        fs::create_dir_all(format!("{ROOT}/site/{dir}"))?;
+        fs::write(format!("{ROOT}/site/{dir}/index.html"), board.page(&boards).into_string())?;
+        println!("wrote site/{dir}/index.html");
+    }
+    fs::write(format!("{ROOT}/site/index.html"), index_page(&boards).into_string())?;
     println!("wrote site/index.html");
     Ok(())
 }
 
+fn head(title: &str) -> Markup {
+    html! {
+        head {
+            meta charset="utf-8";
+            meta name="viewport" content="width=device-width, initial-scale=1";
+            title { (title) }
+            style { (PreEscaped(include_str!("style.css"))) }
+        }
+    }
+}
+
+/// Lists every board at the site root.
+fn index_page(boards: &[Board]) -> Markup {
+    html! {
+        (DOCTYPE)
+        html lang="en" {
+            (head("Keymaps"))
+            body {
+                h1 { "Keymaps" }
+                ul.boards {
+                    @for board in boards {
+                        li { a href={ (board.dir) "/" } { (board.name) } }
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct Board {
+    /// Directory under boards/, also its path on the site.
+    dir: String,
     name: String,
     /// Physical keys, each placed by its center and rotation.
     keys: Vec<Key>,
@@ -90,17 +121,37 @@ impl Label {
 }
 
 impl Board {
-    fn page(&self) -> Markup {
+    fn load(dir: String, path: &str) -> Result<Self, Box<dyn Error>> {
+        let config = KeyboardTomlConfig::new_from_toml_path(path);
+        let mut layout = LayoutInfo::from_compressed_blob(&config.layout()?.blob)?;
+        let behavior = config.behavior()?;
+        Ok(Self {
+            dir,
+            name: config.identity()?.name,
+            keys: layout.variants.remove(0).keys,
+            layers: read_layers(&fs::read_to_string(path)?, config.keymap()?.keymap),
+            morses: behavior.morse.map(|m| m.morses).unwrap_or_default(),
+            macros: behavior.macros.map(|m| m.macros).unwrap_or_default(),
+            forks: behavior.forks.map(|f| f.forks).unwrap_or_default(),
+            combos: behavior.combos.map(|c| c.combos).unwrap_or_default(),
+        })
+    }
+
+    fn page(&self, boards: &[Board]) -> Markup {
         html! {
             (DOCTYPE)
             html lang="en" {
-                head {
-                    meta charset="utf-8";
-                    meta name="viewport" content="width=device-width, initial-scale=1";
-                    title { (self.name) " keymap" }
-                    style { (PreEscaped(include_str!("style.css"))) }
-                }
+                (head(&format!("{} keymap", self.name)))
                 body {
+                    nav {
+                        @for board in boards {
+                            @if board.dir == self.dir {
+                                a href="." aria-current="page" { (board.name) }
+                            } @else {
+                                a href={ "../" (board.dir) "/" } { (board.name) }
+                            }
+                        }
+                    }
                     h1 { (self.name) }
                     @for (n, layer) in self.layers.iter().enumerate() {
                         (self.section(n, layer))

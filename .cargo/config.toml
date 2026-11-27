@@ -6,13 +6,12 @@ runner = "picotool load -u -v -x -t elf"
 target = "thumbv6m-none-eabi" # Cortex-M0 and Cortex-M0+
 
 [alias]
-# Host-side Via commands for the central; built for this machine, not the RP2040.
-via = "run -q --manifest-path tools/via/Cargo.toml --target host-tuple --"
+# Host-side Via commands for the board in the current directory.
+via = "run -q -p via --target host-tuple --"
 bootsel = "via bootsel"
 reset-layout = "via reset"
-# Render keyboard.toml to site/index.html.
-layout = "run -q --manifest-path tools/layout/Cargo.toml --target host-tuple --"
+# Render every board's keyboard.toml to site/.
+layout = "run -q -p layout --target host-tuple --"
 
 [env]
 DEFMT_LOG = "info"
-KEYBOARD_TOML_PATH =  { value = "keyboard.toml", relative = true }

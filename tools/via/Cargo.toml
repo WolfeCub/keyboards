@@ -2,8 +2,9 @@
 name = "via"
 version = "0.1.0"
 edition = "2024"
-description = "Send Via commands to the liris60 central"
+description = "Send Via commands to a board's central half"
 
 [dependencies]
 hidapi = "2"
+rmk-config = "0.8"
 rmk-types = { version = "0.4", default-features = false }

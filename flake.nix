@@ -1,5 +1,5 @@
 {
-  description = "liris60 RMK firmware";
+  description = "RMK keyboard firmware";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

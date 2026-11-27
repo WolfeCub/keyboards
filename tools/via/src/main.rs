@@ -1,14 +1,12 @@
-//! Send Via commands to the central (right) half.
+//! Send Via commands to the central half of the board in the current directory.
 //! The peripheral has no USB interface; use its bootmagic key instead.
 
 use std::str::FromStr;
 
 use hidapi::HidApi;
+use rmk_config::KeyboardTomlConfig;
 use rmk_types::protocol::vial::{VIAL_EP_SIZE, ViaCommand};
 
-// vendor_id and product_id from keyboard.toml.
-const VID: u16 = 0x4c4b;
-const PID: u16 = 0x4643;
 // Via's raw HID interface, only defined inline in rmk's report descriptor:
 // https://docs.rs/crate/rmk/0.9.0/source/src/hid.rs#48
 const VIA_USAGE_PAGE: u16 = 0xff60;
@@ -42,13 +40,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Command::Reset => (ViaCommand::EepromReset, "wiping storage, the keymap reloads from keyboard.toml"),
     };
 
+    // Set by the board's .cargo/config.toml.
+    let path = std::env::var("KEYBOARD_TOML_PATH").map_err(|_| "run from a board directory")?;
+    let identity = KeyboardTomlConfig::new_from_toml_path(&path).identity()?;
+
     let api = HidApi::new()?;
     let info = api
         .device_list()
         .find(|d| {
-            d.vendor_id() == VID && d.product_id() == PID && d.usage_page() == VIA_USAGE_PAGE && d.usage() == VIA_USAGE
+            d.vendor_id() == identity.vendor_id
+                && d.product_id() == identity.product_id
+                && d.usage_page() == VIA_USAGE_PAGE
+                && d.usage() == VIA_USAGE
         })
-        .ok_or("liris60 not connected over USB")?;
+        .ok_or_else(|| format!("{} not connected over USB", identity.name))?;
     // Report ID 0, then the Via report.
     let mut report = [0u8; 1 + VIAL_EP_SIZE];
     report[1] = via_command as u8;

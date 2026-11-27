@@ -37,6 +37,20 @@ h1 { margin: 0 0 12px; }
 h2 { margin: 40px 0 4px; font-size: 20px; }
 p, footer { margin: 0 0 12px; color: var(--muted); }
 footer { margin-top: 48px; font-size: 13px; }
+a { color: inherit; }
+
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+nav a {
+  padding: 4px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--muted);
+}
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { color: var(--ink); background: var(--layer); border-color: var(--layer-edge); }
+
+.boards { padding-left: 20px; font-size: 18px; }
 
 .board {
   position: relative;
