@@ -1,0 +1,19 @@
+; Raspberry Pi's ws2812.pio from pico-examples.
+; Each bit is 10 cycles: high for T1 (a 0) or T1 + T2 (a 1), then low.
+
+.program ws2812
+.side_set 1
+
+.define T1 2
+.define T2 5
+.define T3 3
+
+.wrap_target
+bitloop:
+    out x, 1       side 0 [T3 - 1] ; Side-set still takes place when instruction stalls
+    jmp !x do_zero side 1 [T1 - 1] ; Branch on the bit we shifted out. Positive pulse
+do_one:
+    jmp  bitloop   side 1 [T2 - 1] ; Continue driving high, for a long pulse
+do_zero:
+    nop            side 0 [T2 - 1] ; Or drive low, for a short pulse
+.wrap

@@ -1,14 +1,6 @@
-//! This build script copies the `memory.x` file from the crate root into
-//! a directory where the linker can always find it at build time.
-//! For many projects this is optional, as the linker always searches the
-//! project root directory -- wherever `Cargo.toml` is. However, if you
-//! are using a workspace or have a more complicated build setup, this
-//! build script becomes required. Additionally, by requesting that
-//! Cargo re-run the build script whenever `memory.x` is changed,
-//! updating `memory.x` ensures a rebuild of the application with the
-//! new memory settings.
-//!
-//! The build script also sets the linker flags to tell it which link script to use.
+//! Build script shared by every board (each `Cargo.toml` has `build = "../build.rs"`).
+//! Generates the Vial definition from the board's `keyboard.toml`, and puts `boards/memory.x`
+//! and the linker scripts on the link line.
 
 use const_gen::*;
 use std::fs::File;
@@ -33,11 +25,8 @@ fn main() {
         .unwrap();
     println!("cargo:rustc-link-search={}", out.display());
 
-    // By default, Cargo will re-run a build script whenever
-    // any file in the project changes. By specifying `memory.x`
-    // here, we ensure the build script is only re-run when
-    // `memory.x` is changed.
-    println!("cargo:rerun-if-changed=memory.x");
+    // Relative to the board crate.
+    println!("cargo:rerun-if-changed=../memory.x");
 
     // Specify linker arguments.
 
@@ -76,10 +65,11 @@ fn generate_vial_config() {
         .parse()
         .expect("Cannot parse keyboard.toml");
     let keyboard = &keyboard_toml["keyboard"];
+    let name = keyboard["name"].as_str().unwrap();
     let usb_id = |key: &str| format!("0x{:04X}", keyboard[key].as_integer().unwrap());
 
     let mut vial = json::parse(&fs::read_to_string(&vial_json).unwrap()).unwrap();
-    vial["name"] = keyboard["name"].as_str().unwrap().into();
+    vial["name"] = name.into();
     vial["vendorId"] = usb_id("vendor_id").into();
     vial["productId"] = usb_id("product_id").into();
     vial["lighting"] = "none".into();
@@ -90,7 +80,8 @@ fn generate_vial_config() {
         .read_to_end(&mut keyboard_def_compressed)
         .unwrap();
 
-    let keyboard_id: Vec<u8> = vec![0xB9, 0xBC, 0x09, 0xB2, 0x9D, 0x37, 0x4C, 0xEA];
+    // Vial tells keyboards apart by this id; derived from the name so each board gets its own.
+    let keyboard_id = fnv1a(name).to_le_bytes().to_vec();
     let const_declarations = [
         const_declaration!(pub VIAL_KEYBOARD_DEF = keyboard_def_compressed),
         const_declaration!(pub VIAL_KEYBOARD_ID = keyboard_id),
@@ -98,4 +89,10 @@ fn generate_vial_config() {
     .map(|s| "#[allow(clippy::redundant_static_lifetimes)]\n".to_owned() + s.as_str())
     .join("\n");
     fs::write(out_file, const_declarations).unwrap();
+}
+
+/// 64-bit FNV-1a: stable across builds and Rust versions, unlike `DefaultHasher`.
+fn fnv1a(s: &str) -> u64 {
+    s.bytes()
+        .fold(0xcbf2_9ce4_8422_2325, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3))
 }

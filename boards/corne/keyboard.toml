@@ -30,11 +30,11 @@ _          _          _          _          _          _                        
 """
 
 # Layer 2: Symbols
-# The Liris60 number row on the home row, with its shifted digits above.
+# Digits on the home row in the Liris60's order, with the symbols they shift from above.
 [[keymap.layer]]
 keys = """
-@tild      @perc      Kc7        Kc5        Kc3        Kc1        _             _          Kc9        Kc0        Kc2        Kc4        Kc6        Kc8
 @dlr       @ampr      @lbrc      @lcbr      @rcbr      @lprn      _             _          Equal      @astr      @rprn      @plus      @rbrc      Backspace
+@tild      @perc      Kc7        Kc5        Kc3        Kc1        _             _          Kc9        Kc0        Kc2        Kc4        Kc6        Kc8
 _          _          _          _          _          _                                   @at        Backslash  @circ      Grave      @exlm      @hash
                                  _          _          _                                   _          _          _
 """
@@ -132,6 +132,11 @@ fork_max_num = 1
 
 [storage]
 enabled = false
+
+# One extra subscriber each for the RGB processor in src/rgb.rs.
+[event]
+layer_change.subs = 2
+connection_status_change.subs = 2
 
 # Positions from QMK's crkbd LAYOUT_split_3x6_3_ex2. Columns 6 and 7 are the extra inner keys.
 [layout]

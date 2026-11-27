@@ -365,7 +365,7 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 
 [[package]]
 name = "corne"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "const-gen",
  "cortex-m-rt",
@@ -379,6 +379,7 @@ dependencies = [
  "panic-probe",
  "portable-atomic",
  "rmk",
+ "smart-leds",
  "static_cell",
  "toml",
  "xz2",
@@ -1439,7 +1440,7 @@ checksum = "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
 
 [[package]]
 name = "liris60"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "const-gen",
  "cortex-m-rt",

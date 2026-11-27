@@ -1,7 +1,7 @@
 //! Renders each boards/<board>/keyboard.toml to site/<board>/index.html, drawing each layer in the
 //! board's physical shape, plus site/index.html linking them.
 
-use std::{error::Error, fs, mem};
+use std::{error::Error, fs, mem, path::Path};
 
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 use rmk_config::{
@@ -21,7 +21,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     for entry in fs::read_dir(format!("{ROOT}/boards"))? {
         let dir = entry?.file_name().into_string().map_err(|_| "non-UTF-8 board directory")?;
         let path = format!("{ROOT}/boards/{dir}/keyboard.toml");
-        if fs::exists(&path)? {
+        // Skips boards/build.rs and other files.
+        if Path::new(&path).is_file() {
             boards.push(Board::load(dir, &path)?);
         }
     }
